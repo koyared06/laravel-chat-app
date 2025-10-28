@@ -40,11 +40,13 @@
                     </div>
                 @endforeach
             </div>
+
+            <div id="typing-indicator" class="px-4 pb-1 text-xs text-gray-400 italic"></div>
     
             <!-- Input -->
             <form wire:submit="submit" class="p-4 border-t bg-white flex items-center gap-2">
                 <input 
-                    wire:model="newMessages"
+                    wire:model.live="newMessages"
                     type="text"
                     class="flex-1 border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring focus:ring-blue-300"
                     placeholder="Type your message..." />
@@ -56,3 +58,26 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('livewire:initialized', () => {
+        Livewire.on('userTyping', (event) => {
+            console.log('User Typing Event:', event);
+            window.Echo.private(`chat.${event.selectedUserID}`)
+                .whisper('typing', {
+                    userID: event.userID,
+                    userName: event.userName
+                });
+        });
+
+        window.Echo.private(`chat.{{ $loginID }}`)
+            .listenForWhisper('typing', (e) => {
+                const typingIndicator = document.getElementById('typing-indicator');
+                typingIndicator.innerText = `${e.userName} is typing...`;
+
+                setTimeout(() => {
+                    typingIndicator.innerText = '';
+                }, 2000);
+            });
+    });
+</script>
