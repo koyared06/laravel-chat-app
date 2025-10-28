@@ -66,6 +66,11 @@ class Chat extends Component
         broadcast(new MessageSent($message));
     }
 
+    public function updatedNewMessages($value)
+    {
+        $this->dispatch("userTyping", userID: $this->loginID, userName: Auth::user()->name, selectedUserID: $this->selectedUser->id);
+    }
+
     public function getListeners()
     {
         return [
